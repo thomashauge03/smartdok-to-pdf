@@ -10,11 +10,17 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ByttPassordRouteImport } from './routes/bytt-passord'
 import { Route as LoggInnRouteImport } from './routes/logg-inn'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ByttPassordRoute = ByttPassordRouteImport.update({
+  id: '/bytt-passord',
+  path: '/bytt-passord',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoggInnRoute = LoggInnRouteImport.update({
@@ -25,27 +31,31 @@ const LoggInnRoute = LoggInnRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/bytt-passord': typeof ByttPassordRoute
   '/logg-inn': typeof LoggInnRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/bytt-passord': typeof ByttPassordRoute
   '/logg-inn': typeof LoggInnRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/bytt-passord': typeof ByttPassordRoute
   '/logg-inn': typeof LoggInnRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/logg-inn'
+  fullPaths: '/' | '/bytt-passord' | '/logg-inn'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/logg-inn'
-  id: '__root__' | '/' | '/logg-inn'
+  to: '/' | '/bytt-passord' | '/logg-inn'
+  id: '__root__' | '/' | '/bytt-passord' | '/logg-inn'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ByttPassordRoute: typeof ByttPassordRoute
   LoggInnRoute: typeof LoggInnRoute
 }
 
@@ -56,6 +66,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/bytt-passord': {
+      id: '/bytt-passord'
+      path: '/bytt-passord'
+      fullPath: '/bytt-passord'
+      preLoaderRoute: typeof ByttPassordRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/logg-inn': {
@@ -70,6 +87,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ByttPassordRoute: ByttPassordRoute,
   LoggInnRoute: LoggInnRoute,
 }
 export const routeTree = rootRouteImport

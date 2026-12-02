@@ -17,6 +17,7 @@ import {
   RectangleHorizontal,
   RectangleVertical,
   LogOut,
+  KeyRound,
 } from "lucide-react";
 import {
   parseSmartdok,
@@ -44,6 +45,9 @@ export const Route = createFileRoute("/")({
     if (innlogging.status === "ingen-tilgang") {
       throw redirect({ to: "/logg-inn", search: { "ingen-tilgang": 1 } });
     }
+    // Midlertidig passord fra adminbordet: eget passord først. Et feilet
+    // oppslag gir maBytte=false, så ingen låses ute av en nettverksglipp.
+    if (innlogging.maBytte) throw redirect({ to: "/bytt-passord" });
     return { epost: innlogging.epost };
   },
   // Siden er per bruker og skal aldri ligge i delt cache eller bfcache-lignende lagring.
@@ -385,6 +389,14 @@ function Index() {
             <span className="hidden max-w-[16rem] truncate text-xs text-neutral-400 sm:inline" title={epost}>
               {epost}
             </span>
+            <Link
+              to="/bytt-passord"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-600 bg-neutral-800 px-3 py-1.5 text-xs font-medium text-neutral-200 transition hover:border-neutral-500 hover:bg-neutral-700"
+            >
+              <KeyRound className="h-3.5 w-3.5" aria-hidden />
+              {/* Bare ikonet på smale skjermer, så toppfeltet ikke flyter over. */}
+              <span className="sr-only sm:not-sr-only">Bytt passord</span>
+            </Link>
             <button
               type="button"
               disabled={loggerUt}
