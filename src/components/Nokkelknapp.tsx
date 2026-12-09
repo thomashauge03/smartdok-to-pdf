@@ -14,7 +14,8 @@
 
      ── SLIK KOMMER KANALEN (målt på Chrome, ikke gjettet) ─────────
      Først en vindusmelding med tom data og porten, med opphavet
-     android-app://<vert>/no.haugemaskin.mobil. Så kommer hilsenen fra
+     android-app://<vert>/no.haugemaskin.mobil (no.haugemaskin.nettbrett
+     på nettbrettene). Så kommer hilsenen fra
      appen – {"type":"hm-hei","nokkel":true} – på porten. Står hilsenen i
      selve vindusmeldingen, slik dokumentasjonen beskriver, virker det også.
 
@@ -62,7 +63,7 @@ const JS = String.raw`
 (function () {
   try {
     var TEKST = '🔑 Fyll inn';
-    var APPEN = /^android-app:\/\/([^\/]+\/)?no\.haugemaskin\.mobil(\/|$)/;
+    var APPEN = /^android-app:\/\/([^\/]+\/)?no\.haugemaskin\.(mobil|nettbrett)(\/|$)/;
     var STIL =
       '#hm-nokkel{position:fixed;z-index:2147483646;top:0;left:0;display:none;' +
       'align-items:center;padding:8px 14px;border:0;border-radius:999px;' +

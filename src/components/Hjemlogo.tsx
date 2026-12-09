@@ -1,16 +1,19 @@
 /*══════════════════════════════════════════════════════════════════
      HJEM-LOGOEN — limes inn øverst i <body>, rett etter nøkkelknappen.
 
-     Åpnet fra mobilappen tar HM-logoen oppe til venstre deg tilbake til
-     lista i appen. I en vanlig nettleser – på PC, som er
-     primærplattformen – gjør logoen det den alltid har gjort.
+     Åpnet fra en av appene tar HM-logoen oppe til venstre deg tilbake til
+     lista i den appen – telefonappen eller nettbrett-appen. I en vanlig
+     nettleser – på PC, som er primærplattformen – gjør logoen det den
+     alltid har gjort.
 
      ── NÅR ────────────────────────────────────────────────────────
-     Samme signal som lukkeren: referreren android-app://no.haugemaskin.mobil.
-     Den forsvinner ved neste fulle sidelasting (en innloggingsrunde bytter
-     den), så et flagg i sessionStorage husker det for resten av fanen.
-     Bare en fane appen åpnet kan få flagget. Hilser appen gjennom
-     meldingskanalen, gjelder det også – det opphavet kan bare Chrome lage.
+     Samme signal som lukkeren: referreren android-app://no.haugemaskin.mobil
+     eller android-app://no.haugemaskin.nettbrett. Den forsvinner ved neste
+     fulle sidelasting (en innloggingsrunde bytter den), så sessionStorage
+     husker hvilken app det var for resten av fanen («1» fra før betyr
+     telefonappen). Bare en fane en av appene åpnet kan få flagget. Hilser
+     appen gjennom meldingskanalen, gjelder det også – det opphavet kan
+     bare Chrome lage.
 
      ── HVILKEN LOGO ───────────────────────────────────────────────
      Et element med data-hm-hjem, om systemet har merket logoen sin.
@@ -22,9 +25,11 @@
      ruterne ser det.
 
      ── HVORDAN ────────────────────────────────────────────────────
-     intent://hjem#Intent;scheme=no.haugemaskin.mobil;package=no.haugemaskin.mobil;
+     intent://hjem#Intent;scheme=no.haugemaskin.mobil;package=<appen>;
        S.browser_fallback_url=<dit logoen pekte>;end
-     Appen svarer på adressen fra 1.18.0, og systemet over lista lukkes.
+     Skjemaet er det samme i begge appene, bare pakken skiller. Telefonappen
+     svarer fra 1.18.0, nettbrett-appen fra første versjon, og systemet
+     over lista lukkes.
      En eldre app svarer ikke, og da sender Chrome deg dit logoen pekte
      før (lenka rundt den, ellers forsiden av systemet).
 
@@ -44,15 +49,16 @@
 const JS = String.raw`
 (function () {
   try {
-    var PAKKE = 'no.haugemaskin.mobil';
-    var APPEN = /^android-app:\/\/([^\/]+\/)?no\.haugemaskin\.mobil(\/|$)/;
+    var SKJEMA = 'no.haugemaskin.mobil';
+    var PAKKER = /^no\.haugemaskin\.(mobil|nettbrett)$/;
+    var APPEN = /^android-app:\/\/(?:[^\/]+\/)?(no\.haugemaskin\.(?:mobil|nettbrett))(?:\/|$)/;
     var NAVN = /logo|hauge|(^|[^a-z])hm([^a-z]|$)/i;
-    var aktiv = false;
+    var pakke = '';
 
-    function slaaPaa() {
-      if (aktiv) return;
-      aktiv = true;
-      try { sessionStorage.setItem('hm-fra-appen', '1'); } catch (x) { /* gjelder bare denne sida */ }
+    function slaaPaa(p) {
+      if (pakke || !PAKKER.test(p)) return;
+      pakke = p;
+      try { sessionStorage.setItem('hm-fra-appen', p); } catch (x) { /* gjelder bare denne sida */ }
       window.addEventListener('click', trykk, true);
     }
 
@@ -95,16 +101,19 @@ const JS = String.raw`
         var dit = lenke && /^https?:/.test(lenke.href) ? lenke.href : location.origin + '/';
         e.preventDefault();
         e.stopImmediatePropagation();
-        location.href = 'intent://hjem#Intent;scheme=' + PAKKE + ';package=' + PAKKE +
+        location.href = 'intent://hjem#Intent;scheme=' + SKJEMA + ';package=' + pakke +
           ';S.browser_fallback_url=' + encodeURIComponent(dit) + ';end';
       } catch (x) { /* da gjør logoen det den alltid har gjort */ }
     }
 
-    var fra = (document.referrer || '').lastIndexOf('android-app://' + PAKKE, 0) === 0;
-    try { fra = fra || sessionStorage.getItem('hm-fra-appen') === '1'; } catch (x) { /* bare referreren */ }
-    if (fra) slaaPaa();
-    else window.addEventListener('message', function (e) {
-      try { if (APPEN.test(String(e.origin))) slaaPaa(); } catch (x) { /* aldri sida */ }
+    var fra = APPEN.exec(document.referrer || '');
+    var husket = null;
+    try { husket = sessionStorage.getItem('hm-fra-appen'); } catch (x) { /* bare referreren */ }
+    if (fra) slaaPaa(fra[1]);
+    else if (husket === '1') slaaPaa('no.haugemaskin.mobil');
+    else if (husket) slaaPaa(husket);
+    if (!pakke) window.addEventListener('message', function (e) {
+      try { var m = APPEN.exec(String(e.origin)); if (m) slaaPaa(m[1]); } catch (x) { /* aldri sida */ }
     });
   } catch (x) { /* hjem-logoen skal aldri kunne ta ned sida */ }
 })();

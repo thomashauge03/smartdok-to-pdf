@@ -89,7 +89,8 @@ html[data-hm-lukkar="opp"] #hm-lukkar i:nth-of-type(3) { animation-delay: 120ms;
 const JS = `
 (function () {
   var r = document.referrer || '';
-  if (r.lastIndexOf('android-app://no.haugemaskin.mobil', 0) !== 0) return;
+  if (r.lastIndexOf('android-app://no.haugemaskin.mobil', 0) !== 0 &&
+      r.lastIndexOf('android-app://no.haugemaskin.nettbrett', 0) !== 0) return;
   try {
     if (sessionStorage.getItem('hm-lukkar')) return;
     sessionStorage.setItem('hm-lukkar', '1');
