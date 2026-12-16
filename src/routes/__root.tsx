@@ -15,6 +15,7 @@ import { Lukkar } from "@/components/Lukkar";
 import { Nokkelknapp } from "@/components/Nokkelknapp";
 import { Hjemlogo } from "@/components/Hjemlogo";
 
+import { Feilmelder } from "@/components/feilmelder";
 function NotFoundComponent() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
@@ -102,6 +103,7 @@ function RootShell({ children }: { children: ReactNode }) {
       suppressHydrationWarning
     >
       <head>
+        <Feilmelder />
         <HeadContent />
       </head>
       <body>
