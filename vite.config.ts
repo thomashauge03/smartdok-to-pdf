@@ -23,7 +23,7 @@ export default defineConfig(({ command }) => ({
     }),
     // Bare ved bygg: nitro kjenner igjen Vercel (VERCEL=1). hentTimer venter opptil
     // 110 s på adminbordet, og Vercels standardgrense er 10-15 s.
-    ...(command === "build" ? [nitro({ vercel: { functions: { maxDuration: 120 } } })] : []),
+    ...(command === "build" ? [nitro({ vercel: { functions: { maxDuration: 120, regions: ["dub1"] } } })] : []),
     viteReact(),
   ],
   // Samme CSS-behandling i dev som i bygg, så forhåndsvisningen ikke ser annerledes ut enn det som går ut.
